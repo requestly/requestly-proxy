@@ -19,6 +19,10 @@ const openTunnel = (proxyPort, authority, timeoutMs) =>
       reject(new Error("CONNECT timed out"));
     });
     socket.once("error", reject);
+    // A proxy that closes before sending the CONNECT response headers fails the tunnel.
+    const onEarlyClose = () => reject(new Error("CONNECT closed before its response"));
+    socket.once("end", onEarlyClose);
+    socket.once("close", onEarlyClose);
     socket.once("connect", () => socket.write(`CONNECT ${authority} HTTP/1.1\r\nHost: ${authority}\r\n\r\n`));
     let head = Buffer.alloc(0);
     const onData = (chunk) => {
@@ -27,6 +31,8 @@ const openTunnel = (proxyPort, authority, timeoutMs) =>
       if (end === -1) return;
       socket.removeListener("data", onData);
       socket.removeListener("error", reject);
+      socket.removeListener("end", onEarlyClose);
+      socket.removeListener("close", onEarlyClose);
       socket.setTimeout(0);
       const statusLine = head.subarray(0, end).toString().split("\r\n")[0];
       if (!/^HTTP\/1\.[01] 200/.test(statusLine)) {

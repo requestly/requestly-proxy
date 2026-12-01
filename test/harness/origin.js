@@ -70,6 +70,9 @@ const createHandler = (scheme, hits) => async (req, res) => {
 
 const attachWebSocketEcho = (server) => {
   const wss = new WebSocketServer({ server });
+  // ws re-emits the HTTP server's errors (a failed bind, say) on the WebSocketServer. listen()
+  // below already rejects on that error, so don't let the re-emitted copy throw.
+  wss.on("error", () => {});
   wss.on("connection", (ws) => {
     ws.on("message", (data, isBinary) => {
       const text = isBinary ? null : data.toString();

@@ -14,6 +14,7 @@ test server, and checks every rule type against fixtures in `test/fixtures/rules
 To check that a change keeps behaviour, compare two builds scenario by scenario:
 
 ```sh
+mkdir -p /tmp/rq-master /tmp/rq-branch
 npm pack --pack-destination /tmp/rq-master   # on master
 npm pack --pack-destination /tmp/rq-branch   # on your branch
 npm run test:compare -- /tmp/rq-master/requestly-requestly-proxy-*.tgz /tmp/rq-branch/requestly-requestly-proxy-*.tgz
