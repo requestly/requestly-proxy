@@ -1,0 +1,31 @@
+{
+  "UserAgent_u0p01": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "UserAgent_u0p01",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p user agent: Chrome on Windows",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p012",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/ua/"
+        },
+        "envType": "browser",
+        "env": "chrome.windows",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/105.0.0.0 Safari/537.36"
+      }
+    ],
+    "ruleType": "UserAgent",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  }
+}

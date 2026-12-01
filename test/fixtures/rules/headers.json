@@ -1,0 +1,71 @@
+{
+  "Headers_u0p01": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Headers_u0p01",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p modify request and response headers",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p011",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/headers/"
+        },
+        "modifications": {
+          "Request": [
+            {
+              "header": "X-U0p-Req",
+              "id": "m003",
+              "type": "Add",
+              "value": "added"
+            },
+            {
+              "header": "X-Drop-Me",
+              "id": "m004",
+              "type": "Remove",
+              "value": ""
+            },
+            {
+              "header": "X-Change-Me",
+              "id": "m005",
+              "type": "Modify",
+              "value": "changed"
+            }
+          ],
+          "Response": [
+            {
+              "header": "X-U0p-Res",
+              "id": "m006",
+              "type": "Add",
+              "value": "added"
+            },
+            {
+              "header": "x-origin-drop",
+              "id": "m007",
+              "type": "Remove",
+              "value": ""
+            },
+            {
+              "header": "x-origin-change",
+              "id": "m008",
+              "type": "Modify",
+              "value": "changed"
+            }
+          ]
+        }
+      }
+    ],
+    "ruleType": "Headers",
+    "schemaVersion": "3.0.0",
+    "status": "Active",
+    "version": 2
+  }
+}

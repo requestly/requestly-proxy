@@ -1,0 +1,30 @@
+{
+  "Replace_u0p01": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Replace_u0p01",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p replace part of the URL",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p007",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/replace/"
+        },
+        "from": "replace-from",
+        "to": "replace-to"
+      }
+    ],
+    "ruleType": "Replace",
+    "schemaVersion": "3.0.1",
+    "status": "Active"
+  }
+}

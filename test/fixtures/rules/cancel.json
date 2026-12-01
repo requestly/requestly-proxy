@@ -1,0 +1,28 @@
+{
+  "Cancel_u0p01": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Cancel_u0p01",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p cancel",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p009",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/cancel/"
+        }
+      }
+    ],
+    "ruleType": "Cancel",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  }
+}
