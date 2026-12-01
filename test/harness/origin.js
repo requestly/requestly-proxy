@@ -87,30 +87,31 @@ const listen = (server) =>
     server.listen({ host: "::", port: 0, ipv6Only: false }, () => resolve(server.address().port));
   });
 
+const closeServer = (server) =>
+  new Promise((resolve) => {
+    if (!server.listening) return resolve();
+    server.closeAllConnections?.();
+    server.close(() => resolve());
+  });
+
 const startOrigin = async ({ certPem, keyPem }) => {
   const hits = [];
   const httpServer = http.createServer(createHandler("http", hits));
   const httpsServer = https.createServer({ cert: certPem, key: keyPem }, createHandler("https", hits));
   const wsServers = [attachWebSocketEcho(httpServer), attachWebSocketEcho(httpsServer)];
-  const httpPort = await listen(httpServer);
-  const httpsPort = await listen(httpsServer);
-  return {
-    httpPort,
-    httpsPort,
-    hits,
-    close: async () => {
-      wsServers.forEach((w) => w.clients.forEach((c) => c.terminate()));
-      await Promise.all(
-        [httpServer, httpsServer].map(
-          (s) =>
-            new Promise((r) => {
-              s.closeAllConnections?.();
-              s.close(() => r());
-            })
-        )
-      );
-    },
+  const close = async () => {
+    wsServers.forEach((w) => w.clients.forEach((c) => c.terminate()));
+    await Promise.all([closeServer(httpServer), closeServer(httpsServer)]);
   };
+  try {
+    const httpPort = await listen(httpServer);
+    const httpsPort = await listen(httpsServer);
+    return { httpPort, httpsPort, hits, close };
+  } catch (error) {
+    // If one server started and the other didn't, close the one that did.
+    await close();
+    throw error;
+  }
 };
 
 module.exports = { startOrigin, HTML_PAGE, BIG_BODY };

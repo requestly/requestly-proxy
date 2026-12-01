@@ -71,9 +71,25 @@ const startProxy = async ({ pkgDir, originCaPath, certDir, timeoutMs = 60000 }) 
       listeners.add(listener);
     });
 
+  const stopChild = async () => {
+    if (child.exitCode === null && child.signalCode === null) {
+      await new Promise((resolve) => {
+        child.once("exit", () => resolve());
+        child.kill();
+      });
+    }
+    if (ownsDir) fs.rmSync(dir, { recursive: true, force: true });
+  };
+
   const ready = waitForMessage((m) => m.type === "ready", "ready");
   child.send({ type: "start", pkgDir, port, certDir: dir });
-  await ready;
+  try {
+    await ready;
+  } catch (error) {
+    // The build didn't start: don't leave the child (and its IPC channel) running.
+    await stopChild();
+    throw error;
+  }
 
   let seq = 0;
   return {
@@ -91,15 +107,7 @@ const startProxy = async ({ pkgDir, originCaPath, certDir, timeoutMs = 60000 }) 
       await done;
     },
     // Stops the child; removes the cert folder only if this call created it.
-    stop: async () => {
-      if (child.exitCode === null && child.signalCode === null) {
-        await new Promise((resolve) => {
-          child.once("exit", () => resolve());
-          child.kill();
-        });
-      }
-      if (ownsDir) fs.rmSync(dir, { recursive: true, force: true });
-    },
+    stop: stopChild,
   };
 };
 

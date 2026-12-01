@@ -16,7 +16,13 @@ const startHarness = async ({ pkgDir, certDir } = {}) => {
   const originCaPath = path.join(workDir, "origin-ca.pem");
   fs.writeFileSync(originCaPath, certs.caPem);
 
-  const origin = await startOrigin(certs);
+  let origin;
+  try {
+    origin = await startOrigin(certs);
+  } catch (error) {
+    fs.rmSync(workDir, { recursive: true, force: true });
+    throw error;
+  }
   let proxy;
   try {
     proxy = await startProxy({ pkgDir, originCaPath, certDir });

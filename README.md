@@ -14,8 +14,9 @@ test server, and checks every rule type against fixtures in `test/fixtures/rules
 To check that a change keeps behaviour, compare two builds scenario by scenario:
 
 ```sh
-npm pack                                   # on master, then on your branch
-npm run test:compare -- master.tgz branch.tgz
+npm pack --pack-destination /tmp/rq-master   # on master
+npm pack --pack-destination /tmp/rq-branch   # on your branch
+npm run test:compare -- /tmp/rq-master/requestly-requestly-proxy-*.tgz /tmp/rq-branch/requestly-requestly-proxy-*.tgz
 ```
 
 A build is an `npm pack` tarball or a directory holding the package. The command lists every field

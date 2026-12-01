@@ -40,13 +40,34 @@ const openTunnel = (proxyPort, authority, timeoutMs) =>
     socket.on("data", onData);
   });
 
-const tlsOver = (socket, hostname, caPem) =>
+// TLS over an open tunnel. tls.connect's own timeout doesn't apply to a supplied socket, so
+// the handshake gets its own deadline.
+const tlsOver = (socket, hostname, caPem, timeoutMs) =>
   new Promise((resolve, reject) => {
     const bare = hostname.replace(/^\[|\]$/g, "");
     const secure = tls.connect({ socket, servername: net.isIP(bare) ? undefined : bare, ca: caPem });
-    secure.once("secureConnect", () => resolve(secure));
-    secure.once("error", reject);
+    const timer = setTimeout(() => {
+      secure.destroy();
+      reject(new Error("TLS handshake timed out"));
+    }, timeoutMs);
+    secure.once("secureConnect", () => {
+      clearTimeout(timer);
+      resolve(secure);
+    });
+    secure.once("error", (error) => {
+      clearTimeout(timer);
+      reject(error);
+    });
   });
+
+// Resolves or rejects with `promise`, or rejects after `ms`.
+const withDeadline = (promise, ms, what) => {
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${what} timed out`)), ms);
+  });
+  return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
+};
 
 const decodeBody = (headers, body) => {
   try {
@@ -74,7 +95,7 @@ const request = async (proxy, { url, method = "GET", headers = {}, body, timeout
       };
     } else {
       const tunnel = await openTunnel(proxy.port, target.host, timeoutMs);
-      const secure = await tlsOver(tunnel, target.hostname, proxy.caPem);
+      const secure = await tlsOver(tunnel, target.hostname, proxy.caPem, timeoutMs);
       // No `agent` here: with `agent: false` Node builds its own Agent and ignores createConnection.
       options = { createConnection: () => secure, path: target.pathname + target.search };
     }
@@ -110,17 +131,44 @@ const webSocketSession = async (proxy, url, { timeoutMs = 20000 } = {}) => {
   let ws;
   try {
     const tunnel = await openTunnel(proxy.port, target.host, timeoutMs);
-    const socket = target.protocol === "wss:" ? await tlsOver(tunnel, target.hostname, proxy.caPem) : tunnel;
+    const socket = target.protocol === "wss:" ? await tlsOver(tunnel, target.hostname, proxy.caPem, timeoutMs) : tunnel;
     ws = new WebSocket(url, { createConnection: () => socket, handshakeTimeout: timeoutMs });
+    // The next frame, or a failure if the socket errors or closes first, or nothing arrives in time.
     const nextMessage = () =>
+      withDeadline(
+        new Promise((resolve, reject) => {
+          const cleanup = () => {
+            ws.off("message", onMessage);
+            ws.off("error", onError);
+            ws.off("close", onClose);
+          };
+          const onMessage = (data, isBinary) => {
+            cleanup();
+            resolve({ data, isBinary });
+          };
+          const onError = (error) => {
+            cleanup();
+            reject(error);
+          };
+          const onClose = (code) => {
+            cleanup();
+            reject(new Error(`closed (${code}) before the echo`));
+          };
+          ws.on("message", onMessage);
+          ws.on("error", onError);
+          ws.on("close", onClose);
+        }),
+        timeoutMs,
+        "WebSocket echo"
+      );
+    await withDeadline(
       new Promise((resolve, reject) => {
-        ws.once("message", (data, isBinary) => resolve({ data, isBinary }));
+        ws.once("open", resolve);
         ws.once("error", reject);
-      });
-    await new Promise((resolve, reject) => {
-      ws.once("open", resolve);
-      ws.once("error", reject);
-    });
+      }),
+      timeoutMs,
+      "WebSocket open"
+    );
     result.opened = true;
 
     ws.send("u0p-text");
@@ -139,14 +187,18 @@ const webSocketSession = async (proxy, url, { timeoutMs = 20000 } = {}) => {
       setTimeout(() => resolve(false), 5000);
     });
 
-    result.closeCode = await new Promise((resolve) => {
-      ws.once("close", (code) => resolve(code));
-      ws.send("close:4001");
-    });
+    result.closeCode = await withDeadline(
+      new Promise((resolve) => {
+        ws.once("close", (code) => resolve(code));
+        ws.send("close:4001");
+      }),
+      timeoutMs,
+      "WebSocket close"
+    );
   } catch (error) {
     result.error = error.code || error.message;
   } finally {
-    if (ws && ws.readyState === WebSocket.OPEN) ws.terminate();
+    if (ws && ws.readyState !== WebSocket.CLOSED) ws.terminate();
   }
   return result;
 };

@@ -390,7 +390,11 @@ const SCENARIOS = [
   // ---- WebSocket ----
   {
     id: "websocket",
-    run: async (ctx, s) => normalize(ctx, await webSocketSession(ctx.proxy, `${s === "https" ? ctx.urls.wss : ctx.urls.ws}/u0p/ws`)),
+    run: async (ctx, s) => {
+      const errorsBefore = ctx.proxy.errors.length;
+      const session = await webSocketSession(ctx.proxy, `${s === "https" ? ctx.urls.wss : ctx.urls.ws}/u0p/ws`);
+      return normalize(ctx, { ...session, proxyErrors: errorsSince(ctx, errorsBefore) });
+    },
     expect: (r, s, assert) => {
       assert.equal(r.error, undefined);
       assert.equal(r.opened, true);
@@ -407,8 +411,14 @@ const SCENARIOS = [
     id: "ca/ssl-download",
     schemes: ["http"],
     run: async (ctx) => {
+      const errorsBefore = ctx.proxy.errors.length;
       const res = await request(ctx.proxy, { url: "http://requestly.io/ssl" });
-      return { status: res.status ?? null, error: res.error ?? null, isProxyCa: !!res.body && res.body.toString("utf8") === ctx.proxy.caPem };
+      return {
+        status: res.status ?? null,
+        error: res.error ?? null,
+        isProxyCa: !!res.body && res.body.toString("utf8") === ctx.proxy.caPem,
+        proxyErrors: errorsSince(ctx, errorsBefore),
+      };
     },
     expect: (r, s, assert) => {
       assert.equal(r.status, 200);

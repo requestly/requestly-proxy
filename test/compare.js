@@ -63,6 +63,13 @@ const runAll = async (label, pkgDir) => {
   return results;
 };
 
+// JSON with object keys sorted (arrays keep their order), so two records that differ only in
+// key order compare equal.
+const canonical = (value) =>
+  JSON.stringify(value, (key, v) =>
+    v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v
+  );
+
 const short = (value) => {
   const text = JSON.stringify(value);
   return text === undefined ? "undefined" : text.length > 160 ? `${text.slice(0, 157)}...` : text;
@@ -85,7 +92,7 @@ const main = async () => {
     const recordB = b[key] && b[key].record;
     const fields = [...new Set([...Object.keys(recordA || {}), ...Object.keys(recordB || {})])];
     for (const field of fields) {
-      if (JSON.stringify(recordA?.[field]) !== JSON.stringify(recordB?.[field])) {
+      if (canonical(recordA?.[field]) !== canonical(recordB?.[field])) {
         differences.push({ scenario: key, field, a: recordA?.[field], b: recordB?.[field] });
       }
     }
