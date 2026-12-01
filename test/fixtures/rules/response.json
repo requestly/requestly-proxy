@@ -1,0 +1,132 @@
+{
+  "Response_u0p01": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Response_u0p01",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p response body static with status 201",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p015",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/response/static/"
+        },
+        "response": {
+          "resourceType": "restApi",
+          "statusCode": "201",
+          "statusText": "Created",
+          "type": "static",
+          "value": "{\"u0p\":\"static\"}"
+        }
+      }
+    ],
+    "ruleType": "Response",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Response_u0p02": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Response_u0p02",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p response body code with shared state",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p016",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/response/code/"
+        },
+        "response": {
+          "resourceType": "restApi",
+          "statusCode": "",
+          "type": "code",
+          "value": "function modifyResponse(args) {\n  const { method, url, response, responseType, requestHeaders, requestData, responseJSON } = args;\n  $sharedState.u0pCount = ($sharedState.u0pCount || 0) + 1;\n  return JSON.stringify({ u0p: \"code\", count: $sharedState.u0pCount, originMethod: responseJSON && responseJSON.method });\n}"
+        }
+      }
+    ],
+    "ruleType": "Response",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Response_u0p03": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Response_u0p03",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p response body from a local file",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p017",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/response/file/"
+        },
+        "response": {
+          "resourceType": "restApi",
+          "statusCode": "",
+          "type": "local_file",
+          "value": "{{FILES}}/response-body.json"
+        }
+      }
+    ],
+    "ruleType": "Response",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Response_u0p04": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Response_u0p04",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p response served without the request",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p018",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/response/no-request/"
+        },
+        "response": {
+          "resourceType": "restApi",
+          "statusCode": "",
+          "type": "static",
+          "value": "{\"u0p\":\"served without request\"}",
+          "serveWithoutRequest": true
+        }
+      }
+    ],
+    "ruleType": "Response",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  }
+}

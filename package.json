@@ -6,7 +6,8 @@
   "types": "dist/index.d.ts",
   "type": "commonjs",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/proxy.test.js",
+    "test:compare": "node test/compare.js",
     "dev": "nodemon src/test.ts",
     "build": "tsc",
     "watch": "tsc --watch",

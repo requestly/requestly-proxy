@@ -1,0 +1,44 @@
+{
+  "QueryParam_u0p01": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "QueryParam_u0p01",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p add and remove query params",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p008",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/query/"
+        },
+        "modifications": [
+          {
+            "actionWhenParamExists": "Overwrite",
+            "id": "m001",
+            "param": "u0p",
+            "type": "Add",
+            "value": "1"
+          },
+          {
+            "actionWhenParamExists": "Overwrite",
+            "id": "m002",
+            "param": "drop",
+            "type": "Remove",
+            "value": ""
+          }
+        ]
+      }
+    ],
+    "ruleType": "QueryParam",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  }
+}
