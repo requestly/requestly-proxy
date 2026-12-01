@@ -1,0 +1,52 @@
+{
+  "Script_u0p01": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Script_u0p01",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p insert scripts and CSS",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p019",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/script/"
+        },
+        "libraries": [],
+        "scripts": [
+          {
+            "codeType": "js",
+            "fileName": "",
+            "loadTime": "afterPageLoad",
+            "type": "code",
+            "value": "window.__u0p = 1;"
+          },
+          {
+            "codeType": "js",
+            "fileName": "",
+            "loadTime": "beforePageLoad",
+            "type": "url",
+            "value": "http://{{HTTP}}/u0p/assets/lib.js"
+          },
+          {
+            "codeType": "css",
+            "fileName": "",
+            "loadTime": "afterPageLoad",
+            "type": "code",
+            "value": "body { color: rgb(1, 2, 3); }"
+          }
+        ]
+      }
+    ],
+    "ruleType": "Script",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  }
+}

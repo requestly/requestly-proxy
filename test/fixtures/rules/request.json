@@ -1,0 +1,64 @@
+{
+  "Request_u0p01": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Request_u0p01",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p request body static",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p013",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/request/static/"
+        },
+        "request": {
+          "statusCode": "",
+          "type": "static",
+          "value": "{\"u0p\":\"static\"}"
+        }
+      }
+    ],
+    "ruleType": "Request",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Request_u0p02": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Request_u0p02",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p request body code",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p014",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/request/code/"
+        },
+        "request": {
+          "statusCode": "",
+          "type": "code",
+          "value": "function modifyRequestBody(args) {\n  const { method, url, body, bodyAsJson } = args;\n  return JSON.stringify({ u0p: \"code\", method, received: bodyAsJson });\n}"
+        }
+      }
+    ],
+    "ruleType": "Request",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  }
+}

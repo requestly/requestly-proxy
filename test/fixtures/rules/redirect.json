@@ -1,0 +1,176 @@
+{
+  "Redirect_u0p01": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Redirect_u0p01",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p redirect a path",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p001",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/redirect/path/"
+        },
+        "destination": "http://{{HTTP}}/u0p/landing/echo?from=path",
+        "destinationType": "url"
+      }
+    ],
+    "preserveCookie": false,
+    "ruleType": "Redirect",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Redirect_u0p02": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Redirect_u0p02",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p redirect with a regex capture",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p002",
+        "source": {
+          "key": "Url",
+          "operator": "Matches",
+          "value": "/\\/u0p\\/redirect\\/re-(\\w+)\\//"
+        },
+        "destination": "http://{{HTTP}}/u0p/landing/echo?cap=$1",
+        "destinationType": "url"
+      }
+    ],
+    "preserveCookie": false,
+    "ruleType": "Redirect",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Redirect_u0p03": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Redirect_u0p03",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p redirect with a wildcard",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p003",
+        "source": {
+          "key": "Url",
+          "operator": "Wildcard_Matches",
+          "value": "*/u0p/redirect/wc-*/echo"
+        },
+        "destination": "http://{{HTTP}}/u0p/landing/echo?wc=$2",
+        "destinationType": "url"
+      }
+    ],
+    "preserveCookie": false,
+    "ruleType": "Redirect",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Redirect_u0p04": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Redirect_u0p04",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p HTTPS page to an http host",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p004",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/redirect/mixed/"
+        },
+        "destination": "http://{{HTTP_V6}}/u0p/landing/echo?from=mixed",
+        "destinationType": "url"
+      }
+    ],
+    "preserveCookie": false,
+    "ruleType": "Redirect",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Redirect_u0p05": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Redirect_u0p05",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p HTTPS page to http localhost",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p005",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/redirect/mixed-local/"
+        },
+        "destination": "http://{{HTTP}}/u0p/landing/echo?from=mixed-local",
+        "destinationType": "url"
+      }
+    ],
+    "preserveCookie": false,
+    "ruleType": "Redirect",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Redirect_u0p06": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Redirect_u0p06",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p map local",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p006",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/redirect/file/"
+        },
+        "destination": "file://{{FILES}}/redirect-target.json",
+        "destinationType": "map_local"
+      }
+    ],
+    "preserveCookie": false,
+    "ruleType": "Redirect",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  }
+}

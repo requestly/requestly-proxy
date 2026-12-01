@@ -1,0 +1,29 @@
+{
+  "Delay_u0p01": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Delay_u0p01",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p delay 1500 ms",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p010",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/delay/"
+        },
+        "delay": "1500"
+      }
+    ],
+    "ruleType": "Delay",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  }
+}

@@ -1,0 +1,246 @@
+{
+  "Headers_u0p02": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Headers_u0p02",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p source operators",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p020",
+        "source": {
+          "key": "Url",
+          "operator": "Equals",
+          "value": "http://{{HTTP}}/u0p/match/equals/echo"
+        },
+        "modifications": {
+          "Request": [
+            {
+              "header": "X-U0p-Op",
+              "id": "mequals",
+              "type": "Add",
+              "value": "equals"
+            }
+          ],
+          "Response": []
+        }
+      },
+      {
+        "id": "p021",
+        "source": {
+          "key": "Url",
+          "operator": "Equals",
+          "value": "https://{{HTTPS}}/u0p/match/equals/echo"
+        },
+        "modifications": {
+          "Request": [
+            {
+              "header": "X-U0p-Op",
+              "id": "mequals",
+              "type": "Add",
+              "value": "equals"
+            }
+          ],
+          "Response": []
+        }
+      },
+      {
+        "id": "p022",
+        "source": {
+          "key": "Url",
+          "operator": "Matches",
+          "value": "/\\/u0p\\/match\\/re-\\d+\\//"
+        },
+        "modifications": {
+          "Request": [
+            {
+              "header": "X-U0p-Op",
+              "id": "mregex",
+              "type": "Add",
+              "value": "regex"
+            }
+          ],
+          "Response": []
+        }
+      },
+      {
+        "id": "p023",
+        "source": {
+          "key": "Url",
+          "operator": "Wildcard_Matches",
+          "value": "*/u0p/match/wc/*"
+        },
+        "modifications": {
+          "Request": [
+            {
+              "header": "X-U0p-Op",
+              "id": "mwildcard",
+              "type": "Add",
+              "value": "wildcard"
+            }
+          ],
+          "Response": []
+        }
+      },
+      {
+        "id": "p024",
+        "source": {
+          "key": "path",
+          "operator": "Contains",
+          "value": "/u0p/match/path-key/"
+        },
+        "modifications": {
+          "Request": [
+            {
+              "header": "X-U0p-Op",
+              "id": "mpath",
+              "type": "Add",
+              "value": "path"
+            }
+          ],
+          "Response": []
+        }
+      }
+    ],
+    "ruleType": "Headers",
+    "schemaVersion": "3.0.0",
+    "status": "Active",
+    "version": 2
+  },
+  "Headers_u0p03": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Headers_u0p03",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p paused rule",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p025",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/match/paused/"
+        },
+        "modifications": {
+          "Request": [
+            {
+              "header": "X-U0p-Op",
+              "id": "mpaused",
+              "type": "Add",
+              "value": "paused"
+            }
+          ],
+          "Response": []
+        }
+      }
+    ],
+    "ruleType": "Headers",
+    "schemaVersion": "3.0.0",
+    "status": "Inactive",
+    "version": 2
+  },
+  "Headers_u0p04": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "Group_u0p01",
+    "id": "Headers_u0p04",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p rule in a paused group",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p026",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/match/group/"
+        },
+        "modifications": {
+          "Request": [
+            {
+              "header": "X-U0p-Op",
+              "id": "mgrouped",
+              "type": "Add",
+              "value": "grouped"
+            }
+          ],
+          "Response": []
+        }
+      }
+    ],
+    "ruleType": "Headers",
+    "schemaVersion": "3.0.0",
+    "status": "Active",
+    "version": 2
+  },
+  "Headers_u0p05": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "Group_u0p02",
+    "id": "Headers_u0p05",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p rule in an active group",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p027",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/match/active-group/"
+        },
+        "modifications": {
+          "Request": [
+            {
+              "header": "X-U0p-Op",
+              "id": "mactive-group",
+              "type": "Add",
+              "value": "active-group"
+            }
+          ],
+          "Response": []
+        }
+      }
+    ],
+    "ruleType": "Headers",
+    "schemaVersion": "3.0.0",
+    "status": "Active",
+    "version": 2
+  },
+  "Group_u0p01": {
+    "creationDate": 1764547200000,
+    "description": "",
+    "id": "Group_u0p01",
+    "name": "u0p paused group",
+    "objectType": "group",
+    "status": "Inactive"
+  },
+  "Group_u0p02": {
+    "creationDate": 1764547200000,
+    "description": "",
+    "id": "Group_u0p02",
+    "name": "u0p active group",
+    "objectType": "group",
+    "status": "Active"
+  }
+}
