@@ -10,10 +10,11 @@ on:
 
 jobs:
   publish:
-    # Only run if PR is merged and comes from 'release' branch (from the same repo), or if manually triggered
+    # Only run if PR is merged and comes from 'release' branch (from the same repo), or if manually triggered on master.
+    # npm trusted publishing names this workflow file, not a branch, so a manual run elsewhere would publish that branch.
     if: |
-      github.event_name == 'workflow_dispatch' || 
-      (github.event.pull_request.merged == true && 
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master') ||
+      (github.event.pull_request.merged == true &&
        github.event.pull_request.head.label == 'requestly:release')
     runs-on: ubuntu-latest
     permissions:
@@ -28,7 +29,9 @@ jobs:
           echo "📋 PR #${{ github.event.number }}"
           echo "🌿 Branch: ${{ github.event.pull_request.head.ref }}"
       
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
       
       - name: Configure git
         run: |
@@ -36,7 +39,7 @@ jobs:
           git config user.email "${GITHUB_ACTOR}@users.noreply.github.com"
       
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org/'
@@ -53,18 +56,24 @@ jobs:
       
       - name: Extract release notes
         id: extract-release-notes
-        uses: ffurrer2/extract-release-notes@v3
+        uses: ffurrer2/extract-release-notes@273da39a24fb7db106a35526c8162815faffd31d # v3.1.0
       
       ############# TAG RELEASE ##############
+      # An annotated tag on the commit this run built, pushed with the job token given to this one command
+      # (checkout keeps no credentials). Fails if the tag already exists.
       - name: "Push tag v${{ steps.package-version.outputs.current-version }}"
-        uses: rickstaa/action-create-tag@v1
-        id: tag_version
-        with:
-          tag: "v${{ steps.package-version.outputs.current-version }}"
+        env:
+          TAG: v${{ steps.package-version.outputs.current-version }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git tag -a "$TAG" "$GITHUB_SHA" -m "Release $TAG"
+          AUTH="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          echo "::add-mask::$AUTH"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push origin "refs/tags/$TAG"
       
       ############# GITHUB RELEASE ##############
       - name: Create GitHub Release
-        uses: ncipollo/release-action@v1
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
         with:
           tag: "v${{ steps.package-version.outputs.current-version }}"
           name: "v${{ steps.package-version.outputs.current-version }}"
