@@ -1,4 +1,17 @@
+# Changelog
 
+## [1.5.3](https://github.com/requestly/requestly-proxy/compare/v1.5.2...v1.5.3) (2026-12-01)
+
+
+### 🐛 Bug Fixes
+
+* **security:** fix(security): runtime dependency refresh (RQ-9420) (#122) ([](https://github.com/requestly/requestly-proxy/commit/f4b786af66797c75dfbf61a9d7b3e99c9aafa1e5)), closes [#122](https://github.com/requestly/requestly-proxy/issues/122) [133-#136](https://github.com/133-/issues/136)
+
+
+### 🔧 Chores
+
+* **security:** chore(security): harden .npmrc and patch dev-only vulnerable deps (RQ-9393) (#120) ([](https://github.com/requestly/requestly-proxy/commit/c5728a1d55ee3ca2d96641ceccbc43cf9e84d35c)), closes [#120](https://github.com/requestly/requestly-proxy/issues/120)
+* **security:** chore(security): override undici to 6.29.1 (RQ-9393 follow-up) (#121) ([](https://github.com/requestly/requestly-proxy/commit/f644f02b7d692bf57ab0a69fe3c85b9222483444)), closes [#121](https://github.com/requestly/requestly-proxy/issues/121) [#120](https://github.com/requestly/requestly-proxy/issues/120)
 
 ## [1.5.2](https://github.com/requestly/requestly-proxy/compare/v1.5.1...v1.5.2) (2026-06-29)
 
