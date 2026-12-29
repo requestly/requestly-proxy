@@ -16,6 +16,12 @@ const parse_typed_url = (text) =>
 const is_same_scheme_and_host = (a, b) =>
   !!a && !!b && a.protocol === b.protocol && a.host === b.host;
 
+// The host the client asked for, read under the destination's scheme. URL drops a scheme's
+// default port, so "https://a:443" and "http://a:443" would otherwise have different hosts.
+const get_request_host = (request_url, destination) =>
+  parse_url(String(request_url ?? "").replace(/^https?:/i, destination.protocol))
+    ?.host;
+
 /**
  * Did the rule author choose the scheme and host of this redirect destination?
  *
@@ -39,7 +45,7 @@ export const is_destination_set_by_author = (rule, request_url, destination_url)
       // A Replace rule can also change only the scheme ("https:" to "http:"). The host is then
       // the one the client already asked this proxy for.
       return (
-        parse_url(request_url)?.host === destination.host ||
+        get_request_host(request_url, destination) === destination.host ||
         pairs.some((pair) =>
           is_same_scheme_and_host(parse_typed_url(pair.to), destination)
         )

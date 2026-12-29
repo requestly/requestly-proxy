@@ -37,6 +37,10 @@ const CASES = [
 
   ["Replace with a typed host", replace("https://page.example", "http://dev.example"), PAGE, "http://dev.example/x", true],
   ["Replace of the scheme only", replace("https:", "http:"), PAGE, "http://page.example/x", true],
+  ["Replace of the scheme on port 80", replace("https:", "http:"), "https://page.example:80/x", "http://page.example:80/x", true],
+  ["Replace of the scheme on port 443", replace("https:", "http:"), "https://page.example:443/x", "http://page.example:443/x", true],
+  ["Replace of the scheme on a dev port", replace("https:", "http:"), "https://page.example:3000/x", "http://page.example:3000/x", true],
+  ["Replace that lands on another port of the same host", replace("/^https:(.*):3000/", "http:$1:22"), "https://page.example:3000/x", "http://page.example:22/x", false],
   ["Replace that leaves the page part of the host", replace("https://page", "http://dev"), PAGE, "http://dev.example/x", false],
   ["Replace with a captured host", replace("/^https:.*h=(.*)$/", "http://$1/"), PAGE, "http://169.254.169.254/", false],
 
