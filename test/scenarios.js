@@ -241,6 +241,73 @@ const SCENARIOS = [
     },
   },
   {
+    // The page picks the host through a capture group, so the proxy must not fetch it. The
+    // browser still gets the redirect and applies its own rules to it.
+    id: "redirect/https-to-captured-host",
+    schemes: ["https"],
+    run: (ctx, s) => exchange(ctx, s, { path: `/u0p/redirect/cap-host/echo?h=[::1]:${ctx.origin.httpPort}` }),
+    expect: (r, s, assert) => {
+      assert.equal(r.status, 307);
+      assert.equal(r.location, "http://[::1]:<http>/u0p/landing/echo?from=cap-host");
+      assert.deepEqual(r.originHits, []);
+    },
+  },
+  {
+    // A Safari user agent must not get around that check.
+    id: "redirect/https-to-captured-host-safari",
+    schemes: ["https"],
+    run: (ctx, s) =>
+      exchange(ctx, s, {
+        path: `/u0p/redirect/cap-host/safari?h=localhost:${ctx.origin.httpPort}`,
+        headers: { "user-agent": SAFARI_UA },
+      }),
+    expect: (r, s, assert) => {
+      assert.equal(r.status, 307);
+      assert.deepEqual(r.originHits, []);
+    },
+  },
+  {
+    // The capture only fills in the path after the host the author typed: still fetched.
+    id: "redirect/https-to-typed-host-captured-path",
+    schemes: ["https"],
+    run: (ctx, s) => exchange(ctx, s, { path: "/u0p/redirect/cap-tail/echo?t=/u0p/landing/echo" }),
+    expect: (r, s, assert) => {
+      assert.equal(r.status, 200);
+      assert.deepEqual(r.originHits, ["http GET /u0p/landing/echo"]);
+    },
+  },
+  {
+    // The same rule, but the capture turns the typed host into a username: "http://typed@other".
+    id: "redirect/https-capture-swaps-host",
+    schemes: ["https"],
+    run: (ctx, s) => exchange(ctx, s, { path: `/u0p/redirect/cap-tail/echo?t=@127.0.0.2:${ctx.origin.httpPort}/u0p/landing/echo` }),
+    expect: (r, s, assert) => {
+      assert.equal(r.status, 307);
+      assert.deepEqual(r.originHits, []);
+    },
+  },
+  {
+    // An https destination is never fetched by the proxy, even with "http:" in its query.
+    id: "redirect/https-destination-with-http-in-query",
+    schemes: ["https"],
+    run: (ctx, s) =>
+      exchange(ctx, s, { path: "/u0p/redirect/https-query/echo", headers: { "user-agent": SAFARI_UA } }),
+    expect: (r, s, assert) => {
+      assert.equal(r.status, 307);
+      assert.equal(r.location, "https://localhost:<https>/u0p/landing/echo?next=http://example.com/");
+      assert.deepEqual(r.originHits, []);
+    },
+  },
+  {
+    // "localhost.invalid" isn't localhost. The proxy fetches it, and the lookup fails.
+    id: "redirect/https-to-localhost-lookalike",
+    schemes: ["https"],
+    run: (ctx, s) => exchange(ctx, s, { path: "/u0p/redirect/fake-local/echo" }),
+    expect: (r, s, assert) => {
+      assert.equal(r.status, 502);
+    },
+  },
+  {
     id: "redirect/map-local",
     run: (ctx, s) => exchange(ctx, s, { path: "/u0p/redirect/file/echo" }),
     expect: (r, s, assert) => {
@@ -257,6 +324,16 @@ const SCENARIOS = [
     expect: (r, s, assert) => {
       assert.equal(r.status, 307);
       assert.equal(r.location, `${s}://localhost:<${s}>/u0p/replace/replace-to/echo`);
+    },
+  },
+  {
+    // The author typed the http host in "to", so the proxy fetches it, as it does for Redirect.
+    id: "replace/https-to-http-host",
+    schemes: ["https"],
+    run: (ctx, s) => exchange(ctx, s, { path: "/u0p/replace-host/echo" }),
+    expect: (r, s, assert) => {
+      assert.equal(r.status, 200);
+      assert.deepEqual(r.originHits, ["http GET /u0p/replace-host/echo"]);
     },
   },
   {

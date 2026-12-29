@@ -4,20 +4,38 @@ import fs from "fs";
 import * as Sentry from "@sentry/browser";
 const mime = require('mime-types');
 
-const handleMixedResponse = async (ctx, destinationUrl) => {
+const LOCAL_HOSTNAMES = ["localhost", "127.0.0.1"];
+
+const parseHttpUrl = (url) => {
+  try {
+    const parsedUrl = new URL(url);
+    return parsedUrl.protocol === "http:" ? parsedUrl : null;
+  } catch (e) {
+    return null;
+  }
+};
+
+const handleMixedResponse = async (
+  ctx,
+  destinationUrl,
+  isDestinationSetByAuthor = false
+) => {
   // Handling mixed response from safari
   let user_agent_str = null;
   user_agent_str = ctx?.clientToProxyRequest?.headers["user-agent"];
   const user_agent = parser(user_agent_str)?.browser?.name;
-  const LOCAL_DOMAINS = ["localhost", "127.0.0.1"];
+  const httpDestination = parseHttpUrl(destinationUrl);
 
-  if (ctx.isSSL && destinationUrl.includes("http:")) {
+  // Only fetch a host the rule author typed. Any other destination may have been picked by the
+  // page, through the request URL; the browser gets a normal redirect for those.
+  if (ctx.isSSL && httpDestination && isDestinationSetByAuthor) {
+    // Safari blocks http://localhost on an HTTPS page; other browsers allow it.
     if (
       user_agent === "Safari" ||
-      !LOCAL_DOMAINS.some((domain) => destinationUrl.includes(domain))
+      !LOCAL_HOSTNAMES.includes(httpDestination.hostname)
     ) {
       try {
-        const resp = await axios.get(destinationUrl, {
+        const resp = await axios.get(httpDestination.href, {
           headers: {
             "Cache-Control": "no-cache",
           },

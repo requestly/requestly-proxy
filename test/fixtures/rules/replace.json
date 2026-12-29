@@ -26,5 +26,33 @@
     "ruleType": "Replace",
     "schemaVersion": "3.0.1",
     "status": "Active"
+  },
+  "Replace_u0p02": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Replace_u0p02",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p replace the scheme and host",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p011",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/replace-host/"
+        },
+        "from": "https://{{HTTPS}}/",
+        "to": "http://{{HTTP_V6}}/"
+      }
+    ],
+    "ruleType": "Replace",
+    "schemaVersion": "3.0.1",
+    "status": "Active"
   }
 }
