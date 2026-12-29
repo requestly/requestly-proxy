@@ -31,18 +31,31 @@ const parser = require("ua-parser-js");
 const fs_1 = __importDefault(require("fs"));
 const Sentry = __importStar(require("@sentry/browser"));
 const mime = require('mime-types');
-const handleMixedResponse = async (ctx, destinationUrl) => {
+const LOCAL_HOSTNAMES = ["localhost", "127.0.0.1"];
+const parseHttpUrl = (url) => {
+    try {
+        const parsedUrl = new URL(url);
+        return parsedUrl.protocol === "http:" ? parsedUrl : null;
+    }
+    catch (e) {
+        return null;
+    }
+};
+const handleMixedResponse = async (ctx, destinationUrl, isDestinationSetByAuthor = false) => {
     var _a, _b, _c;
     // Handling mixed response from safari
     let user_agent_str = null;
     user_agent_str = (_a = ctx === null || ctx === void 0 ? void 0 : ctx.clientToProxyRequest) === null || _a === void 0 ? void 0 : _a.headers["user-agent"];
     const user_agent = (_c = (_b = parser(user_agent_str)) === null || _b === void 0 ? void 0 : _b.browser) === null || _c === void 0 ? void 0 : _c.name;
-    const LOCAL_DOMAINS = ["localhost", "127.0.0.1"];
-    if (ctx.isSSL && destinationUrl.includes("http:")) {
+    const httpDestination = parseHttpUrl(destinationUrl);
+    // Only fetch a host the rule author typed. Any other destination may have been picked by the
+    // page, through the request URL; the browser gets a normal redirect for those.
+    if (ctx.isSSL && httpDestination && isDestinationSetByAuthor) {
+        // Safari blocks http://localhost on an HTTPS page; other browsers allow it.
         if (user_agent === "Safari" ||
-            !LOCAL_DOMAINS.some((domain) => destinationUrl.includes(domain))) {
+            !LOCAL_HOSTNAMES.includes(httpDestination.hostname)) {
             try {
-                const resp = await axios.get(destinationUrl, {
+                const resp = await axios.get(httpDestination.href, {
                     headers: {
                         "Cache-Control": "no-cache",
                     },

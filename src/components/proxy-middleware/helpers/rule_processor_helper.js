@@ -2,6 +2,8 @@ import { RULE_PROCESSOR } from "@requestly/requestly-core";
 import {
   CONSTANTS as GLOBAL_CONSTANTS,
 } from "@requestly/requestly-core";
+import { RULE_ACTION } from "../constants";
+import { is_destination_set_by_author } from "./redirect_destination";
 
 class RuleProcessorHelper {
   constructor(request_data = null, response_data = null) {
@@ -87,6 +89,15 @@ class RuleProcessorHelper {
     if (rule_action) {
       rule_action["rule_id"] = rule.id;
       rule_action["rule_type"] = rule.ruleType;
+
+      if (rule_action.action === RULE_ACTION.REDIRECT) {
+        rule_action["is_destination_set_by_author"] =
+          is_destination_set_by_author(
+            rule,
+            this.request_data.request_url,
+            rule_action.url
+          );
+      }
     }
 
     return rule_action;

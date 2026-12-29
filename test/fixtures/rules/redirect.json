@@ -172,5 +172,121 @@
     "ruleType": "Redirect",
     "schemaVersion": "3.0.0",
     "status": "Active"
+  },
+  "Redirect_u0p07": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Redirect_u0p07",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p capture picks the host",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p007",
+        "source": {
+          "key": "Url",
+          "operator": "Matches",
+          "value": "/\\/u0p\\/redirect\\/cap-host\\/.*[?&]h=([^&]+)/"
+        },
+        "destination": "http://$1/u0p/landing/echo?from=cap-host",
+        "destinationType": "url"
+      }
+    ],
+    "preserveCookie": false,
+    "ruleType": "Redirect",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Redirect_u0p08": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Redirect_u0p08",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p capture right after the typed host",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p008",
+        "source": {
+          "key": "Url",
+          "operator": "Matches",
+          "value": "/\\/u0p\\/redirect\\/cap-tail\\/echo\\?t=(.*)$/"
+        },
+        "destination": "http://{{HTTP_V6}}$1",
+        "destinationType": "url"
+      }
+    ],
+    "preserveCookie": false,
+    "ruleType": "Redirect",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Redirect_u0p09": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Redirect_u0p09",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p HTTPS destination that mentions http: in its query",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p009",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/redirect/https-query/"
+        },
+        "destination": "https://{{HTTPS}}/u0p/landing/echo?next=http://example.com/",
+        "destinationType": "url"
+      }
+    ],
+    "preserveCookie": false,
+    "ruleType": "Redirect",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Redirect_u0p10": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Redirect_u0p10",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p http host that only starts with localhost",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p010",
+        "source": {
+          "key": "Url",
+          "operator": "Contains",
+          "value": "/u0p/redirect/fake-local/"
+        },
+        "destination": "http://localhost.invalid/u0p/landing/echo",
+        "destinationType": "url"
+      }
+    ],
+    "preserveCookie": false,
+    "ruleType": "Redirect",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
   }
 }

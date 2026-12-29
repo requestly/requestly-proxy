@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const requestly_core_1 = require("@requestly/requestly-core");
 const requestly_core_2 = require("@requestly/requestly-core");
+const constants_1 = require("../constants");
+const redirect_destination_1 = require("./redirect_destination");
 class RuleProcessorHelper {
     constructor(request_data = null, response_data = null) {
         this.init_request_data = (request_data) => {
@@ -57,6 +59,10 @@ class RuleProcessorHelper {
             if (rule_action) {
                 rule_action["rule_id"] = rule.id;
                 rule_action["rule_type"] = rule.ruleType;
+                if (rule_action.action === constants_1.RULE_ACTION.REDIRECT) {
+                    rule_action["is_destination_set_by_author"] =
+                        (0, redirect_destination_1.is_destination_set_by_author)(rule, this.request_data.request_url, rule_action.url);
+                }
             }
             return rule_action;
         };
