@@ -6,7 +6,7 @@
   "types": "dist/index.d.ts",
   "type": "commonjs",
   "scripts": {
-    "test": "node --test test/proxy.test.js",
+    "test": "node --test test/proxy.test.js test/ca-key-files.test.js",
     "test:compare": "node test/compare.js",
     "dev": "nodemon src/test.ts",
     "build": "tsc",
