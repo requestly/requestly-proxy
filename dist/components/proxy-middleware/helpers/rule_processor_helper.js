@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const requestly_core_1 = require("@requestly/requestly-core");
 const requestly_core_2 = require("@requestly/requestly-core");
+const local_file_path_1 = require("./local_file_path");
 class RuleProcessorHelper {
     constructor(request_data = null, response_data = null) {
         this.init_request_data = (request_data) => {
@@ -54,9 +55,15 @@ class RuleProcessorHelper {
             return rule_action;
         };
         this.add_rule_details_to_action = (rule_action, rule) => {
+            var _a;
             if (rule_action) {
                 rule_action["rule_id"] = rule.id;
                 rule_action["rule_type"] = rule.ruleType;
+                if (((_a = rule_action.url) === null || _a === void 0 ? void 0 : _a.startsWith("file://")) ||
+                    rule_action.responseType ===
+                        requestly_core_2.CONSTANTS.RESPONSE_BODY_TYPES.LOCAL_FILE) {
+                    rule_action["local_file_path"] = (0, local_file_path_1.get_readable_file_path)(rule, rule_action);
+                }
             }
             return rule_action;
         };

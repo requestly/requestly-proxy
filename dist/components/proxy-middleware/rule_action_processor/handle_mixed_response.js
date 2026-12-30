@@ -31,7 +31,7 @@ const parser = require("ua-parser-js");
 const fs_1 = __importDefault(require("fs"));
 const Sentry = __importStar(require("@sentry/browser"));
 const mime = require('mime-types');
-const handleMixedResponse = async (ctx, destinationUrl) => {
+const handleMixedResponse = async (ctx, destinationUrl, localFilePath = null) => {
     var _a, _b, _c;
     // Handling mixed response from safari
     let user_agent_str = null;
@@ -70,10 +70,19 @@ const handleMixedResponse = async (ctx, destinationUrl) => {
         }
     }
     if (destinationUrl === null || destinationUrl === void 0 ? void 0 : destinationUrl.startsWith("file://")) {
-        const path = destinationUrl.slice(7);
+        if (!localFilePath) {
+            return {
+                status: true,
+                response_data: {
+                    headers: { "Cache-Control": "no-cache" },
+                    status_code: 502,
+                    body: "Requestly: the file is outside the folder set in the rule",
+                },
+            };
+        }
         try {
-            const buffers = fs_1.default.readFileSync(path);
-            const mimeType = mime.lookup(path);
+            const buffers = fs_1.default.readFileSync(localFilePath);
+            const mimeType = mime.lookup(localFilePath);
             const bodyContent = buffers.toString("utf-8"); // assuming utf-8 encoding
             const headers = mimeType ? {
                 "content-type": mimeType,

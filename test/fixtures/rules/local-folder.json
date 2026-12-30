@@ -1,0 +1,63 @@
+{
+  "Redirect_u0p11": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Redirect_u0p11",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p map a local folder",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p021",
+        "source": {
+          "key": "Url",
+          "operator": "Matches",
+          "value": "/\\/u0p\\/map-folder\\/echo\\?f=(.*)$/"
+        },
+        "destination": "file://{{FILES}}/$1",
+        "destinationType": "map_local"
+      }
+    ],
+    "preserveCookie": false,
+    "ruleType": "Redirect",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  },
+  "Response_u0p11": {
+    "createdBy": "harness",
+    "creationDate": 1764547200000,
+    "currentOwner": "harness",
+    "description": "",
+    "groupId": "",
+    "id": "Response_u0p11",
+    "isSample": false,
+    "lastModifiedBy": "harness",
+    "modificationDate": 1764547200000,
+    "name": "u0p response from a local folder",
+    "objectType": "rule",
+    "pairs": [
+      {
+        "id": "p022",
+        "source": {
+          "key": "Url",
+          "operator": "Matches",
+          "value": "/\\/u0p\\/response-folder\\/echo\\?f=(.*)$/"
+        },
+        "response": {
+          "resourceType": "restApi",
+          "statusCode": "",
+          "type": "local_file",
+          "value": "{{FILES}}/$1"
+        }
+      }
+    ],
+    "ruleType": "Response",
+    "schemaVersion": "3.0.0",
+    "status": "Active"
+  }
+}

@@ -355,6 +355,40 @@ const SCENARIOS = [
     },
   },
   {
+    // A rule can map a folder: the page picks a file inside the folder the author typed.
+    id: "local-folder/redirect",
+    run: (ctx, s) => exchange(ctx, s, { path: "/u0p/map-folder/echo?f=redirect-target.json" }),
+    expect: (r, s, assert) => {
+      assert.equal(r.status, 200);
+      assert.deepEqual(r.body, { json: { u0p: "map local file" } });
+    },
+  },
+  {
+    id: "local-folder/redirect-outside",
+    run: (ctx, s) => exchange(ctx, s, { path: "/u0p/map-folder/echo?f=../README.md" }),
+    expect: (r, s, assert) => {
+      assert.equal(r.status, 502);
+      assert.doesNotMatch(JSON.stringify(r.body), /Rule fixtures/);
+    },
+  },
+  {
+    id: "local-folder/response",
+    run: (ctx, s) => exchange(ctx, s, { path: "/u0p/response-folder/echo?f=response-body.json" }),
+    expect: (r, s, assert) => {
+      assert.deepEqual(r.body, { json: { u0p: "response from a local file" } });
+    },
+  },
+  {
+    // The file isn't served; the page gets the origin's own response.
+    id: "local-folder/response-outside",
+    run: (ctx, s) => exchange(ctx, s, { path: "/u0p/response-folder/echo?f=../README.md" }),
+    expect: (r, s, assert) => {
+      assert.equal(r.status, 200);
+      assert.doesNotMatch(JSON.stringify(r.body), /Rule fixtures/);
+      assert.equal(echoOf(r).path, "/u0p/response-folder/echo?f=../README.md");
+    },
+  },
+  {
     id: "response-body/serve-without-request",
     run: (ctx, s) => exchange(ctx, s, { path: "/u0p/response/no-request/echo" }),
     expect: (r, s, assert) => {
