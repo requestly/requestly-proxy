@@ -38,11 +38,11 @@ const resolve_inside = (folder, file_path) => {
 const resolve_typed_path = (typed_path, file_path) => {
     if (typeof typed_path !== "string")
         return null;
-    if (typed_path === file_path)
-        return file_path;
-    return PLACEHOLDER.test(typed_path)
-        ? resolve_inside(get_typed_folder(typed_path), file_path)
-        : null;
+    // Check for a placeholder first: the page can send the text "$1", which leaves the path unchanged.
+    if (PLACEHOLDER.test(typed_path)) {
+        return resolve_inside(get_typed_folder(typed_path), file_path);
+    }
+    return typed_path === file_path ? file_path : null;
 };
 /**
  * The local file a rule action may read, or null.
