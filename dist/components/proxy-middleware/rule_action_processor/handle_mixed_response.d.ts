@@ -1,5 +1,5 @@
 export default handleMixedResponse;
-declare function handleMixedResponse(ctx: any, destinationUrl: any): Promise<{
+declare function handleMixedResponse(ctx: any, destinationUrl: any, localFilePath?: any): Promise<{
     status: boolean;
     response_data: {
         headers: {

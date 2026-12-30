@@ -23,7 +23,7 @@ const process_modify_response_action = async (action, ctx) => {
             let contentType, finalBody;
             if (action.responseType === requestly_core_1.CONSTANTS.RESPONSE_BODY_TYPES.LOCAL_FILE) {
                 try {
-                    finalBody = (0, utils_1.get_file_contents)(action.response);
+                    finalBody = (0, utils_1.get_file_contents)(action.local_file_path);
                 }
                 catch (err) {
                     console.log("Error reading file", err);
@@ -94,7 +94,7 @@ const modify_response = (ctx, new_resp, status_code) => {
 const modify_response_using_local = (action, ctx) => {
     let data;
     try {
-        data = (0, utils_1.get_file_contents)(action.response);
+        data = (0, utils_1.get_file_contents)(action.local_file_path);
         modify_response(ctx, data, action.statusCode);
     }
     catch (err) {

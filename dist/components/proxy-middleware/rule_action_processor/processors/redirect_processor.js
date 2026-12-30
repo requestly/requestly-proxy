@@ -31,7 +31,7 @@ const process_redirect_action = async (action, ctx) => {
     else {
         modified_requests_pool_1.default.add(new_url);
     }
-    const { status: isMixedResponse, response_data } = await (0, handle_mixed_response_1.default)(ctx, new_url);
+    const { status: isMixedResponse, response_data } = await (0, handle_mixed_response_1.default)(ctx, new_url, action.local_file_path);
     if (isMixedResponse) {
         return (0, utils_1.build_action_processor_response)(action, true, (0, utils_1.build_post_process_data)(response_data.status_code, response_data.headers, response_data.body));
     }

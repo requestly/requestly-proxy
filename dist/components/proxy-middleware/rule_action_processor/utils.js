@@ -47,7 +47,11 @@ const getHost = (ctx) => {
     return finalHost;
 };
 exports.getHost = getHost;
+// `file_path` comes from get_readable_file_path, which returns null for a file the rule may not read.
 const get_file_contents = (file_path) => {
+    if (!file_path) {
+        throw new Error("The file is outside the folder set in the rule");
+    }
     return fs_1.default.readFileSync(file_path, "utf-8");
 };
 exports.get_file_contents = get_file_contents;

@@ -2,6 +2,7 @@ import { RULE_PROCESSOR } from "@requestly/requestly-core";
 import {
   CONSTANTS as GLOBAL_CONSTANTS,
 } from "@requestly/requestly-core";
+import { get_readable_file_path } from "./local_file_path";
 
 class RuleProcessorHelper {
   constructor(request_data = null, response_data = null) {
@@ -87,6 +88,17 @@ class RuleProcessorHelper {
     if (rule_action) {
       rule_action["rule_id"] = rule.id;
       rule_action["rule_type"] = rule.ruleType;
+
+      if (
+        rule_action.url?.startsWith("file://") ||
+        rule_action.responseType ===
+          GLOBAL_CONSTANTS.RESPONSE_BODY_TYPES.LOCAL_FILE
+      ) {
+        rule_action["local_file_path"] = get_readable_file_path(
+          rule,
+          rule_action
+        );
+      }
     }
 
     return rule_action;

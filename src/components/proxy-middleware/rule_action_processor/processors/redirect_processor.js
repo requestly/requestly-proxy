@@ -42,7 +42,8 @@ const process_redirect_action = async (action, ctx) => {
 
   const { status: isMixedResponse, response_data } = await handleMixedResponse(
     ctx,
-    new_url
+    new_url,
+    action.local_file_path
   );
 
   if (isMixedResponse) {

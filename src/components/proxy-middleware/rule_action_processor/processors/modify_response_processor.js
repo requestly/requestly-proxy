@@ -29,7 +29,7 @@ const process_modify_response_action = async (action, ctx) => {
       let contentType, finalBody;
       if(action.responseType === GLOBAL_CONSTANTS.RESPONSE_BODY_TYPES.LOCAL_FILE) {
         try {
-          finalBody = get_file_contents(action.response);
+          finalBody = get_file_contents(action.local_file_path);
         } catch (err) {
           console.log("Error reading file", err)
           return build_action_processor_response(action, false);
@@ -115,7 +115,7 @@ const modify_response = (ctx, new_resp, status_code) => {
 const modify_response_using_local = (action, ctx) => {
   let data;
   try {
-    data = get_file_contents(action.response)
+    data = get_file_contents(action.local_file_path)
     modify_response(ctx, data, action.statusCode);
   } catch (err) {
     console.log("Error reading file", err)

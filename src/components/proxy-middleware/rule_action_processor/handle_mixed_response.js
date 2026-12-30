@@ -4,7 +4,7 @@ import fs from "fs";
 import * as Sentry from "@sentry/browser";
 const mime = require('mime-types');
 
-const handleMixedResponse = async (ctx, destinationUrl) => {
+const handleMixedResponse = async (ctx, destinationUrl, localFilePath = null) => {
   // Handling mixed response from safari
   let user_agent_str = null;
   user_agent_str = ctx?.clientToProxyRequest?.headers["user-agent"];
@@ -46,10 +46,20 @@ const handleMixedResponse = async (ctx, destinationUrl) => {
   }
 
   if(destinationUrl?.startsWith("file://")) {
-    const path = destinationUrl.slice(7)
+    if (!localFilePath) {
+      return {
+        status: true,
+        response_data: {
+          headers: { "Cache-Control": "no-cache" },
+          status_code: 502,
+          body: "Requestly: the file is outside the folder set in the rule",
+        },
+      };
+    }
+
     try {
-      const buffers = fs.readFileSync(path);
-      const mimeType = mime.lookup(path)
+      const buffers = fs.readFileSync(localFilePath);
+      const mimeType = mime.lookup(localFilePath)
       const bodyContent = buffers.toString("utf-8") // assuming utf-8 encoding
       const headers = mimeType ? {
         "content-type": mimeType,
