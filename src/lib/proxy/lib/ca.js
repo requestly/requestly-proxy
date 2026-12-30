@@ -6,12 +6,17 @@ var Sentry = require("@sentry/browser");
 // Config
 const staticConfig = require("../../../constants/cert").certConfig;
 
+var crypto = require("crypto");
 var FS = require("fs");
 var path = require("path");
 var Forge = require("node-forge");
 var pki = Forge.pki;
 var mkdirp = require("mkdirp");
 var async = require("async");
+
+// Private keys are for the user running the proxy only. These modes have no effect on Windows.
+const PRIVATE_FOLDER_MODE = 0o700;
+const PRIVATE_FILE_MODE = 0o600;
 
 var CAattrs = [
   {
@@ -152,7 +157,8 @@ CA.create = function (caFolder, callback) {
     [ 
       mkdirp.bind(null, ca.baseCAFolder),
       mkdirp.bind(null, ca.certsFolder),
-      mkdirp.bind(null, ca.keysFolder),
+      mkdirp.bind(null, ca.keysFolder, PRIVATE_FOLDER_MODE),
+      ca.restrictKeysFolder.bind(ca),
       function (callback) {
         FS.exists(path.join(ca.certsFolder, "ca.pem"), function (exists) {
           if (exists) {
@@ -185,15 +191,41 @@ CA.create = function (caFolder, callback) {
   return ca;
 };
 
+// Folders created by earlier versions have key files that other users can read.
+// A failure is logged and doesn't stop the proxy: the keys still work as they are.
+CA.prototype.restrictKeysFolder = function (callback) {
+  var self = this;
+  var restrict = function (target, mode, done) {
+    FS.chmod(target, mode, function (error) {
+      if (error)
+        console.error("Failed to restrict permissions of " + target, error);
+      done();
+    });
+  };
+  restrict(self.keysFolder, PRIVATE_FOLDER_MODE, function () {
+    FS.readdir(self.keysFolder, function (error, files) {
+      if (error) {
+        console.error("Failed to list " + self.keysFolder, error);
+        return callback();
+      }
+      async.eachLimit(
+        files,
+        20,
+        function (file, done) {
+          restrict(path.join(self.keysFolder, file), PRIVATE_FILE_MODE, done);
+        },
+        callback
+      );
+    });
+  });
+};
+
 CA.prototype.randomSerialNumber = function () {
-  // generate random 16 bytes hex string
-  var sn = "";
-  for (var i = 0; i < 4; i++) {
-    sn += (
-      "00000000" + Math.floor(Math.random() * Math.pow(256, 4)).toString(16)
-    ).slice(-8);
-  }
-  return sn;
+  // 16 random bytes as hex. The first byte is kept between 0x40 and 0x7f, because a
+  // serial number must be positive and must not start with a zero byte.
+  var bytes = crypto.randomBytes(16);
+  bytes[0] = (bytes[0] & 0x3f) | 0x40;
+  return bytes.toString("hex");
 };
 
 CA.prototype.generateCA = function (callback) {
@@ -244,7 +276,8 @@ CA.prototype.generateCA = function (callback) {
         FS.writeFile.bind(
           null,
           path.join(self.keysFolder, "ca.private.key"),
-          pki.privateKeyToPem(keys.privateKey)
+          pki.privateKeyToPem(keys.privateKey),
+          { mode: PRIVATE_FILE_MODE }
         ),
         FS.writeFile.bind(
           null,
@@ -356,6 +389,7 @@ CA.prototype.generateServerCertificateKeys = function (hosts, cb) {
   FS.writeFile(
     this.keysFolder + "/" + mainHost.replace(/\*/g, "_") + ".key",
     keyPrivatePem,
+    { mode: PRIVATE_FILE_MODE },
     function (error) {
       if (error)
         console.error(
